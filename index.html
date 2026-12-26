@@ -36,49 +36,48 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { display: flex; height: 100vh; background: var(--bg); color: var(--text); overflow: hidden; transition: background 0.2s, color 0.2s; }
+    html, body { width: 100%; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+    body { display: flex; }
 
     /* Sidebar */
-    .sidebar { width: 290px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px; gap: 12px; flex-shrink: 0; }
-    .brand-row { display: flex; align-items: center; justify-content: space-between; padding: 4px; }
-    .brand { font-family: "Times New Roman", Times, serif; font-size: 22px; font-weight: 700; color: var(--red-bright); letter-spacing: 0.01em; }
-    .slogan { font-family: "Times New Roman", Times, serif; font-size: 12px; color: var(--muted); font-style: italic; margin-top: -2px; }
-    .theme-btn { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 99px; font-size: 12px; cursor: pointer; }
+    .sidebar { width: 270px; min-width: 270px; height: 100vh; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px; gap: 12px; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { font-family: "Times New Roman", Times, serif; font-size: 21px; font-weight: 700; color: var(--red-bright); }
+    .slogan { font-family: "Times New Roman", Times, serif; font-size: 11.5px; color: var(--muted); font-style: italic; }
+    .theme-btn { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 4px 10px; border-radius: 99px; font-size: 11.5px; cursor: pointer; }
     .theme-btn:hover { background: var(--surface-hover); }
 
-    .new-chat-btn { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 10px 14px; border-radius: 99px; cursor: pointer; font-weight: 600; font-size: 13.5px; text-align: left; }
+    .new-chat-btn { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 9px 14px; border-radius: 99px; cursor: pointer; font-weight: 600; font-size: 13px; text-align: left; }
     .new-chat-btn:hover { background: var(--surface-hover); }
 
-    .mode-box { background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 12px; }
-    .mode-box label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; font-weight: 700; }
+    .mode-box { background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 10px; }
+    .mode-box label { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 7px; font-weight: 700; }
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .mode-btn { padding: 8px 6px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 700; background: var(--surface); color: var(--text); transition: 0.15s; }
-    .mode-btn:hover { border-color: var(--red); }
+    .mode-btn { padding: 8px 6px; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 700; background: var(--surface); color: var(--text); }
     .mode-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
 
-    .streak-pill { background: var(--red-soft); color: var(--red-bright); border: 1px solid var(--red); padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; }
+    .streak-pill { background: var(--red-soft); color: var(--red-bright); border: 1px solid var(--red); padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; display: flex; justify-content: space-between; }
 
     .demo-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; }
-    .demo-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 6px 4px 4px; font-weight: 700; }
-    .demo-item { background: transparent; border: none; color: var(--text); text-align: left; padding: 7px 9px; border-radius: 8px; font-size: 12.5px; cursor: pointer; line-height: 1.35; opacity: 0.9; }
+    .demo-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 4px 2px; font-weight: 700; }
+    .demo-item { background: transparent; border: none; color: var(--text); text-align: left; padding: 7px 8px; border-radius: 7px; font-size: 12px; cursor: pointer; line-height: 1.35; opacity: 0.9; }
     .demo-item:hover { background: var(--surface-hover); opacity: 1; }
 
     /* Main */
-    .main { flex: 1; display: flex; flex-direction: column; height: 100vh; }
-    .topbar { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 2px solid var(--red); background: var(--surface); }
-    .topbar h1 { font-family: "Times New Roman", Times, serif; font-size: 20px; font-weight: 700; }
-    .status-tag { font-size: 12px; padding: 5px 12px; border-radius: 99px; background: var(--red); color: #fff; font-weight: 600; }
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100vh; }
+    .topbar { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 2px solid var(--red); background: var(--surface); gap: 12px; }
+    .topbar h1 { font-family: "Times New Roman", Times, serif; font-size: 19px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-tag { font-size: 12px; padding: 5px 12px; border-radius: 99px; background: var(--red); color: #fff; font-weight: 600; white-space: nowrap; }
 
-    .chat-area { flex: 1; overflow-y: auto; padding: 28px 20px; display: flex; flex-direction: column; gap: 18px; max-width: 860px; width: 100%; margin: 0 auto; }
-    .msg { max-width: 88%; font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; }
-    .msg.user { align-self: flex-end; background: var(--user-bg); color: var(--text); padding: 12px 18px; border-radius: 18px; border-bottom-right-radius: 4px; }
-    .msg.ai { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 14px 16px; border-radius: 14px; border-bottom-left-radius: 4px; }
+    .chat-area { flex: 1; overflow-y: auto; padding: 24px 20px; display: flex; flex-direction: column; gap: 16px; max-width: 820px; width: 100%; margin: 0 auto; }
+    .msg { max-width: 90%; font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: var(--user-bg); color: var(--text); padding: 11px 16px; border-radius: 16px; border-bottom-right-radius: 4px; }
+    .msg.ai { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 14px 16px; border-radius: 12px; border-bottom-left-radius: 4px; }
     .msg.cheer { background: var(--green-soft); color: var(--green); border: 1px solid var(--green); }
     .msg.hint { background: var(--red-soft); border-left: 4px solid var(--red); }
 
-    /* Cards for Explore & Compare */
     .explore-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
-    @media (max-width: 720px) { .explore-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 850px) { .explore-grid { grid-template-columns: 1fr; } }
     .sub-card { background: var(--bg); border: 1px solid var(--border); border-top: 3px solid var(--red); border-radius: 8px; padding: 10px; font-size: 13px; }
     .sub-card strong { display: block; color: var(--red-bright); margin-bottom: 4px; font-family: "Times New Roman", Times, serif; font-size: 14px; }
     .merge-box { margin-top: 10px; background: var(--bg); border: 1px dashed var(--red); border-radius: 8px; padding: 10px; font-size: 13px; }
@@ -87,11 +86,11 @@
     .compare-table th { background: var(--red); color: #fff; text-align: left; padding: 8px 10px; font-family: "Times New Roman", Times, serif; }
     .compare-table td { border: 1px solid var(--border); padding: 8px 10px; vertical-align: top; }
 
-    .input-wrap { padding: 12px 20px 20px; }
-    .input-box { max-width: 860px; margin: 0 auto; display: flex; gap: 10px; background: var(--surface); border: 1px solid var(--border); padding: 8px 10px 8px 18px; border-radius: 99px; }
-    input[type="text"] { flex: 1; background: transparent; border: none; color: var(--text); font-size: 14.5px; outline: none; }
+    .input-wrap { padding: 12px 20px 18px; border-top: 1px solid var(--border); background: var(--bg); }
+    .input-box { max-width: 820px; margin: 0 auto; display: flex; gap: 10px; background: var(--surface); border: 1px solid var(--border); padding: 7px 8px 7px 16px; border-radius: 99px; }
+    input[type="text"] { flex: 1; min-width: 0; background: transparent; border: none; color: var(--text); font-size: 14.5px; outline: none; }
     input[type="text"]::placeholder { color: var(--muted); }
-    .send-btn { background: var(--red); color: #fff; border: none; padding: 9px 20px; border-radius: 99px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
+    .send-btn { background: var(--red); color: #fff; border: none; padding: 9px 18px; border-radius: 99px; font-weight: 700; cursor: pointer; font-size: 13.5px; flex-shrink: 0; }
     .send-btn:hover { background: var(--red-bright); }
   </style>
 </head>
@@ -147,16 +146,116 @@
 
   <script>
     const brain = [
-      { q: "What is the capital of India?", keywords: ["new delhi", "delhi"], hint: "It's a union territory in northern India, home to India Gate.", ans: "New Delhi is the capital of India." },
-      { q: "Who is known as the Father of the Indian Constitution?", keywords: ["ambedkar", "bhimrao"], hint: "He chaired the Drafting Committee of the Constitution.", ans: "Dr. B. R. Ambedkar is known as the Father of the Indian Constitution." },
-      { q: "Which planet is known as the Red Planet?", keywords: ["mars"], hint: "It's the 4th planet from the Sun, tinted red by iron oxide.", ans: "Mars is known as the Red Planet." },
-      { q: "What is the SI unit of electrical resistance?", keywords: ["ohm", "ohms", "ω"], hint: "Named after the physicist who gave V = I × R.", ans: "The SI unit of electrical resistance is the Ohm (Ω)." },
-      { q: "In an RC circuit with R = 10 kΩ and C = 100 µF, what is the time constant?", keywords: ["1 sec", "1s", "1 second", "one second", "1"], hint: "Multiply R × C after converting kΩ to Ω and µF to F.", ans: "τ = R × C = 10,000 × 0.0001 = 1 second." },
-      { q: "Which gas do plants absorb during photosynthesis?", keywords: ["carbon dioxide", "co2"], hint: "It's the gas humans exhale when breathing out.", ans: "Plants absorb Carbon Dioxide (CO2)." },
-      { q: "What is the largest ocean on Earth?", keywords: ["pacific"], hint: "It sits between Asia/Australia and the Americas.", ans: "The Pacific Ocean is the largest ocean on Earth." },
-      { q: "Why is negative feedback used in amplifiers?", keywords: ["stability", "stable", "bandwidth", "distortion", "control"], hint: "It trades a bit of gain to make the amplifier steadier and cleaner.", ans: "Negative feedback improves stability, widens bandwidth, and reduces distortion." },
-      { q: "Who wrote Jana Gana Mana?", keywords: ["rabindranath", "tagore"], hint: "A famous Bengali poet who won the 1913 Nobel Prize in Literature.", ans: "Rabindranath Tagore wrote Jana Gana Mana." },
-      { q: "What does CPU stand for?", keywords: ["central processing unit"], hint: "Three words—the main 'brain' of a computer.", ans: "CPU stands for Central Processing Unit." },
+      {
+        q: "What is the capital of India?",
+        keywords: ["new delhi", "delhi"],
+        hint: "It's a union territory in northern India, home to India Gate.",
+        ans: "New Delhi is the capital of India.",
+        compare: [
+          ["New Delhi", "Current Capital", "High infra cost; central political hub"],
+          ["Mumbai", "Financial Capital", "Dense coastal risk; high real estate cost"],
+          ["Bengaluru", "Tech Capital", "Traffic & water stress; strong innovation"]
+        ]
+      },
+      {
+        q: "Who is known as the Father of the Indian Constitution?",
+        keywords: ["ambedkar", "bhimrao"],
+        hint: "He chaired the Drafting Committee of the Constitution.",
+        ans: "Dr. B. R. Ambedkar is known as the Father of the Indian Constitution.",
+        compare: [
+          ["Dr. B. R. Ambedkar", "Drafting Chair", "Led final structure & fundamental rights"],
+          ["Dr. Rajendra Prasad", "Assembly President", "Guided debates & overall consensus"],
+          ["B. N. Rau", "Constitutional Advisor", "Prepared initial draft framework"]
+        ]
+      },
+      {
+        q: "Which planet is known as the Red Planet?",
+        keywords: ["mars"],
+        hint: "It's the 4th planet from the Sun, tinted red by iron oxide.",
+        ans: "Mars is known as the Red Planet.",
+        compare: [
+          ["Mars (Red Planet)", "Medium mission effort", "Cold, thin air; best candidate for colonies"],
+          ["Venus", "High mission effort", "Extreme heat & pressure; high probe risk"],
+          ["Mercury", "High mission effort", "Extreme temp swings; hard orbit capture"]
+        ]
+      },
+      {
+        q: "What is the SI unit of electrical resistance?",
+        keywords: ["ohm", "ohms", "ω"],
+        hint: "Named after the physicist who gave V = I × R.",
+        ans: "The SI unit of electrical resistance is the Ohm (Ω).",
+        compare: [
+          ["Low Resistance (<10 Ω)", "Low heat drop", "High current risk (short circuit)"],
+          ["Medium (1 kΩ–10 kΩ)", "Balanced", "Standard for logic pull-ups & sensors"],
+          ["High (>1 MΩ)", "Very low current", "Higher noise sensitivity in circuits"]
+        ]
+      },
+      {
+        q: "In an RC circuit with R = 10 kΩ and C = 100 µF, what is the time constant?",
+        keywords: ["1 sec", "1s", "1 second", "one second", "1"],
+        hint: "Multiply R × C after converting kΩ to Ω and µF to F.",
+        ans: "τ = R × C = 10,000 × 0.0001 = 1 second.",
+        compare: [
+          ["Small τ (ms)", "Fast response", "Less smoothing; passes high-freq noise"],
+          ["τ = 1 sec (10kΩ, 100µF)", "Balanced", "Good for visible LED delays & debouncing"],
+          ["Large τ (10s+)", "Slow response", "Requires big, costly capacitors"]
+        ]
+      },
+      {
+        q: "Which gas do plants absorb during photosynthesis?",
+        keywords: ["carbon dioxide", "co2"],
+        hint: "It's the gas humans exhale when breathing out.",
+        ans: "Plants absorb Carbon Dioxide (CO2).",
+        compare: [
+          ["CO2 (Input)", "Low effort to absorb", "Excess causes global warming if unbalanced"],
+          ["O2 (Output)", "Vital byproduct", "Essential for human & animal respiration"],
+          ["N2 (Air majority)", "High effort to fix", "Needs soil bacteria to be usable"]
+        ]
+      },
+      {
+        q: "What is the largest ocean on Earth?",
+        keywords: ["pacific"],
+        hint: "It sits between Asia/Australia and the Americas.",
+        ans: "The Pacific Ocean is the largest ocean on Earth.",
+        compare: [
+          ["Pacific Ocean", "Largest (~165M km²)", "Longest shipping routes; Ring of Fire risk"],
+          ["Atlantic Ocean", "Medium (~106M km²)", "High trade density; hurricane zone"],
+          ["Indian Ocean", "Smaller (~70M km²)", "Key Asia-Europe route; monsoon driven"]
+        ]
+      },
+      {
+        q: "Why is negative feedback used in amplifiers?",
+        keywords: ["stability", "stable", "bandwidth", "distortion", "control"],
+        hint: "It trades a bit of gain to make the amplifier steadier and cleaner.",
+        ans: "Negative feedback improves stability, widens bandwidth, and reduces distortion.",
+        compare: [
+          ["Negative Feedback", "Medium design effort", "Lower gain, but high stability & low noise"],
+          ["Positive Feedback", "Low component cost", "High risk of unwanted oscillation"],
+          ["Open-Loop (No Feedback)", "Simplest circuit", "High distortion; unstable with temp"]
+        ]
+      },
+      {
+        q: "Who wrote Jana Gana Mana?",
+        keywords: ["rabindranath", "tagore"],
+        hint: "A famous Bengali poet who won the 1913 Nobel Prize in Literature.",
+        ans: "Rabindranath Tagore wrote Jana Gana Mana.",
+        compare: [
+          ["Jana Gana Mana", "52 sec rendition", "Official National Anthem (Tagore)"],
+          ["Vande Mataram", "Varied length", "National Song (Bankim Chandra Chatterjee)"],
+          ["Sare Jahan Se Achha", "Informal", "Popular patriotic song (Muhammad Iqbal)"]
+        ]
+      },
+      {
+        q: "What does CPU stand for?",
+        keywords: ["central processing unit"],
+        hint: "Three words—the main 'brain' of a computer.",
+        ans: "CPU stands for Central Processing Unit.",
+        compare: [
+          ["CPU", "Best for logic & OS", "Moderate cost; slower for massive parallel AI"],
+          ["GPU", "Best for AI & graphics", "Higher power/cost; huge parallel speed"],
+          ["NPU", "Best for edge AI", "Very low power; limited general tasks"]
+        ]
+      },
       { q: "Which river is the longest in India?", keywords: ["ganga", "ganges"], hint: "It starts in the Himalayas and flows into the Bay of Bengal.", ans: "The Ganga (Ganges) is the longest river in India." },
       { q: "What is the chemical symbol for Gold?", keywords: ["au"], hint: "Comes from the Latin word 'aurum', meaning shining dawn.", ans: "The chemical symbol for Gold is Au." },
       { q: "How many continents are there on Earth?", keywords: ["7", "seven"], hint: "Asia, Africa, North & South America, Antarctica, Europe, and...", ans: "There are 7 continents on Earth." },
@@ -240,26 +339,28 @@
       return `
         <div><strong>Explore Possibilities</strong> for: <em>${item.q}</em></div>
         <div class="explore-grid">
-          <div class="sub-card"><strong>Conventional</strong>Standard textbook view:<br/>${item.ans}</div>
-          <div class="sub-card"><strong>Contrarian</strong>Challenge the assumption: What if this answer didn't hold—where or when would the rule change or break down?</div>
-          <div class="sub-card"><strong>What-If</strong>Imagine flipping one variable or scaling this idea up 10×. What new question pops up?</div>
+          <div class="sub-card"><strong>Conventional</strong>${item.ans}</div>
+          <div class="sub-card"><strong>Contrarian</strong>Challenge the assumption: In what edge case or context would "${item.ans}" not be the full story?</div>
+          <div class="sub-card"><strong>What-If</strong>If one key condition changed completely, how would this answer flip?</div>
         </div>
-        <div class="merge-box"><strong>Merged Insight:</strong> Pair the core fact (${item.ans}) with one critical "why" question so you remember the concept, not just the words.</div>
+        <div class="merge-box"><strong>Merged Insight:</strong> Keep the core fact in mind while questioning the boundary where it stops applying.</div>
       `;
     }
 
     function renderCompare(item) {
+      const rows = (item.compare || [
+        [item.ans, "Direct Fact", "Fastest recall; no guesswork"],
+        ["Hint-first Recall", "Medium effort", "Stronger long-term memory"],
+        ["Deep Exploration", "High effort", "Best for connecting concepts"]
+      ]).map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+
       return `
-        <div><strong>Compare Trade-offs</strong> for: <em>${item.q}</em></div>
+        <div><strong>Compare Options</strong> for: <em>${item.q}</em></div>
         <table class="compare-table">
           <thead>
-            <tr><th>Approach</th><th>Effort</th><th>Cost / Risk</th></tr>
+            <tr><th>Option</th><th>Effort / Role</th><th>Cost / Risk / Trade-off</th></tr>
           </thead>
-          <tbody>
-            <tr><td><strong>Quick Lookup</strong><br/>Read answer immediately</td><td>Low</td><td>High risk of forgetting later</td></tr>
-            <tr><td><strong>Guided Practice</strong><br/>Try → Hint → Reveal</td><td>Medium</td><td>Low risk; builds real recall</td></tr>
-            <tr><td><strong>Deep Exploration</strong><br/>Conventional vs. What-If</td><td>High</td><td>Best for transfer &amp; new ideas</td></tr>
-          </tbody>
+          <tbody>${rows}</tbody>
         </table>
       `;
     }
@@ -272,7 +373,6 @@
       input.value = "";
       const lower = text.toLowerCase();
 
-      // Coach Mode: Try -> Hint -> Reveal loop
       if (activeQuestion && mode === "coach") {
         const { item, attempts } = activeQuestion;
 
@@ -296,7 +396,6 @@
         }
       }
 
-      // Friendly small talk
       if (["hi", "hello", "hey", "hii", "yo"].includes(lower)) {
         addMsg("Hey there! Good to see you. Pick a mode on the left and try any of the 20 questions!");
         return;
