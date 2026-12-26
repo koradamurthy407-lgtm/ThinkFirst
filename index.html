@@ -3,142 +3,873 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ThinkFirst — Redesigning Human-AI Interaction</title>
+  <title>ThinkFirst — Redesigning the Human–AI Experience</title>
+  <!-- Load Tailwind CSS for responsive, modern styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #f4f6f8; color: #1f2937; padding: 24px; line-height: 1.5; }
-    header { max-width: 1000px; margin: 0 auto 24px; text-align: center; }
-    header h1 { font-size: 28px; color: #111827; }
-    header p { color: #6b7280; margin-top: 6px; font-size: 15px; }
+    /* Custom scrollbar for clean chat aesthetic */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
 
-    .prompt-bar { max-width: 1000px; margin: 0 auto 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .prompt-btn { padding: 10px 16px; border: 1px solid #d1d5db; background: #fff; border-radius: 8px; cursor: pointer; font-size: 14px; transition: 0.2s; }
-    .prompt-btn:hover, .prompt-btn.active { background: #111827; color: #fff; border-color: #111827; }
+    /* Typing indicator bounce animation */
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .dot-1 { animation: bounceDot 1.2s infinite ease-in-out; }
+    .dot-2 { animation: bounceDot 1.2s infinite ease-in-out 0.2s; }
+    .dot-3 { animation: bounceDot 1.2s infinite ease-in-out 0.4s; }
 
-    .grid { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    /* Smooth blur reveal for ThinkFirst answers */
+    .answer-blur {
+      filter: blur(5px);
+      user-select: none;
+      pointer-events: none;
+      transition: filter 0.35s ease, opacity 0.35s ease;
+    }
+    .answer-revealed {
+      filter: blur(0px);
+      user-select: auto;
+      pointer-events: auto;
+    }
 
-    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 14px; }
-    .card.bad { border-top: 4px solid #ef4444; }
-    .card.good { border-top: 4px solid #10b981; }
-
-    .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; width: fit-content; }
-    .bad .badge { background: #fee2e2; color: #b91c1c; }
-    .good .badge { background: #d1fae5; color: #047857; }
-
-    .question-box { background: #f9fafb; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 500; border: 1px solid #e5e7eb; }
-    .ai-box { background: #f3f4f6; padding: 14px; border-radius: 8px; font-size: 14px; color: #374151; }
-    .ai-box.locked { filter: blur(4px); user-select: none; }
-
-    textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; resize: vertical; min-height: 70px; font-size: 14px; }
-    .btn { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s; }
-    .btn-primary { background: #10b981; color: #fff; }
-    .btn-primary:hover { background: #059669; }
-    .btn-secondary { background: #e5e7eb; color: #111827; }
-    .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .status { font-size: 13px; color: #6b7280; display: flex; justify-content: space-between; align-items: center; }
-    .streak { background: #ecfdf5; color: #047857; padding: 4px 10px; border-radius: 6px; font-weight: 600; }
-    .hint-box { background: #eff6ff; border-left: 3px solid #3b82f6; padding: 10px 12px; border-radius: 6px; font-size: 13.5px; color: #1e3a8a; display: none; }
+    /* Subtle fade-in for new messages */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-enter {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
   </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-hidden h-screen flex">
 
-  <header>
-    <h1>ThinkFirst: Redesigning the Human–AI Experience</h1>
-    <p>Comparing instant-answer AI vs. intentional friction that protects critical thinking.</p>
-  </header>
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/30 z-30 hidden lg:hidden backdrop-blur-xs"></div>
 
-  <div class="prompt-bar">
-    <button class="prompt-btn active" onclick="loadScenario(0, this)">Scenario 1: RC Circuit Time Constant</button>
-    <button class="prompt-btn" onclick="loadScenario(1, this)">Scenario 2: Negative Feedback</button>
-  </div>
-
-  <div class="grid">
-    <!-- Left: Standard AI -->
-    <div class="card bad">
-      <span class="badge">Standard AI (Instant Dump)</span>
-      <div class="question-box" id="q-bad"></div>
-      <div class="ai-box" id="ans-bad"></div>
-      <p style="font-size:13px; color:#b91c1c;">Result: Passive copy-paste. Low memory retention.</p>
+  <!-- Collapsible Left Sidebar -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+    <!-- Sidebar Header -->
+    <div class="p-4 flex items-center justify-between border-b border-slate-100">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+          <!-- Brain/Spark Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 00-6 6c0 1.66.67 3.16 1.76 4.24.44.44.74 1.02.74 1.64V16a2 2 0 002 2h3a2 2 0 002-2v-1.12c0-.62.3-1.2.74-1.64A5.98 5.98 0 0018 9a6 6 0 00-6-6z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 21h6" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900 leading-tight">ThinkFirst</h1>
+          <p class="text-[11px] text-slate-500 font-medium">Human–AI Redesign</p>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" title="Close sidebar">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
     </div>
 
-    <!-- Right: ThinkFirst AI -->
-    <div class="card good">
-      <div class="status">
-        <span class="badge">ThinkFirst AI (Guided Mode)</span>
-        <span class="streak">Reasoning Streak: <span id="streak">0</span></span>
-      </div>
-      <div class="question-box" id="q-good"></div>
+    <!-- New Chat & Mode Toggle -->
+    <div class="p-3 space-y-3">
+      <button onclick="startNewChat()" class="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium py-2.5 px-4 rounded-xl transition shadow-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        New Chat
+      </button>
 
+      <!-- Mode Switcher Card -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+        <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-1.5 mb-1.5">Interaction Mode</p>
+        <div class="grid grid-cols-2 gap-1 bg-slate-200/70 p-1 rounded-lg">
+          <button id="mode-thinkfirst-btn" onclick="setMode('thinkfirst')" class="text-xs font-semibold py-1.5 px-2 rounded-md transition bg-white text-emerald-700 shadow-xs">
+            ThinkFirst
+          </button>
+          <button id="mode-standard-btn" onclick="setMode('standard')" class="text-xs font-semibold py-1.5 px-2 rounded-md transition text-slate-600 hover:text-slate-900">
+            Standard AI
+          </button>
+        </div>
+        <p id="mode-desc" class="text-[11px] text-slate-500 mt-2 px-1 leading-snug">
+          Adds healthy friction: asks your guess first, gives a hint, then unlocks the answer.
+        </p>
+      </div>
+
+      <!-- Compact Reasoning Streak Card -->
+      <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider">Reasoning Streak</p>
+          <p class="text-xs text-emerald-800/80 mt-0.5">Active thinking steps</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-emerald-200 shadow-xs">
+          <span class="text-base">🧠</span>
+          <span id="streak-count" class="text-lg font-bold text-emerald-700">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Demo Prompts (10 Questions) -->
+    <div class="flex-1 overflow-y-auto px-3 pb-3 space-y-4">
       <div>
-        <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">Step 1: Write your first guess or approach</label>
-        <textarea id="user-thought" placeholder="Even a rough guess counts..."></textarea>
+        <div class="flex items-center justify-between px-1.5 mb-2">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Demo Prompts (10)</p>
+          <span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-medium">GK + ECE</span>
+        </div>
+        <div id="demo-prompts-list" class="space-y-1">
+          <!-- Populated dynamically via JS -->
+        </div>
       </div>
 
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="getHint()">Unlock Guided Hint</button>
-        <button class="btn btn-secondary" id="unlock-btn" onclick="unlockAnswer()" disabled>Reveal Full Answer</button>
+      <!-- Chat History Section -->
+      <div id="history-section" class="hidden pt-2 border-t border-slate-100">
+        <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-1.5 mb-1.5">Recent Chats</p>
+        <div id="chat-history-list" class="space-y-1"></div>
       </div>
-
-      <div class="hint-box" id="hint-box"></div>
-      <div class="ai-box locked" id="ans-good"></div>
     </div>
-  </div>
+
+    <!-- Sidebar Footer -->
+    <div class="p-3 border-t border-slate-100 text-[11px] text-slate-400 text-center">
+      Local Brain Prototype • Zero API Keys
+    </div>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <main class="flex-1 flex flex-col min-w-0 h-full relative bg-slate-50">
+    <!-- Top Header Bar -->
+    <header class="h-14 bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 flex items-center justify-between shrink-0 z-10">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 -ml-2 rounded-lg hover:bg-slate-100 text-slate-600" title="Open menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2">
+          <span id="header-mode-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            ThinkFirst Guided Mode
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleModeQuick()" class="text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 px-3 py-1.5 rounded-lg transition">
+          Switch Mode
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Messages Container -->
+    <div id="chat-container" class="flex-1 overflow-y-auto px-4 py-6">
+      <div class="max-w-3xl mx-auto space-y-5" id="messages-list">
+        <!-- Welcome Screen (hidden once messages start) -->
+        <div id="welcome-screen" class="py-8 md:py-14 text-center space-y-6">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 00-6 6c0 1.66.67 3.16 1.76 4.24.44.44.74 1.02.74 1.64V16a2 2 0 002 2h3a2 2 0 002-2v-1.12c0-.62.3-1.2.74-1.64A5.98 5.98 0 0018 9a6 6 0 00-6-6z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 21h6" />
+            </svg>
+          </div>
+          <div class="space-y-2 max-w-xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">How can we think through this today?</h2>
+            <p class="text-sm md:text-base text-slate-500">
+              Say <span class="font-medium text-slate-700">"hi"</span> for a casual chat, or ask a GK/Science question to see how
+              <span class="font-semibold text-emerald-700">ThinkFirst Guided Mode</span> protects critical thinking compared to Standard AI.
+            </p>
+          </div>
+
+          <!-- Starter Prompt Chips -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-2xl mx-auto text-left pt-2">
+            <button onclick="sendQuickPrompt('Hi! Who are you?')" class="p-3.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl transition shadow-2xs group">
+              <p class="text-sm font-medium text-slate-800 group-hover:text-emerald-700">👋 Hi! Who are you?</p>
+              <p class="text-xs text-slate-500 mt-0.5">Test friendly casual conversation</p>
+            </button>
+            <button onclick="sendQuickPrompt('What is Ohm\'s law?')" class="p-3.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl transition shadow-2xs group">
+              <p class="text-sm font-medium text-slate-800 group-hover:text-emerald-700">⚡ What is Ohm's law?</p>
+              <p class="text-xs text-slate-500 mt-0.5">Core electronics & physics concept</p>
+            </button>
+            <button onclick="sendQuickPrompt('What is the capital of India?')" class="p-3.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl transition shadow-2xs group">
+              <p class="text-sm font-medium text-slate-800 group-hover:text-emerald-700">🇮🇳 What is the capital of India?</p>
+              <p class="text-xs text-slate-500 mt-0.5">Quick general knowledge check</p>
+            </button>
+            <button onclick="sendQuickPrompt('In a series RC circuit with R = 10 kΩ and C = 100 µF, what is the time constant?')" class="p-3.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl transition shadow-2xs group">
+              <p class="text-sm font-medium text-slate-800 group-hover:text-emerald-700">📐 RC Circuit Time Constant</p>
+              <p class="text-xs text-slate-500 mt-0.5">Try ThinkFirst guided problem solving</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Bottom Input Bar -->
+    <div class="bg-slate-50/90 backdrop-blur-md border-t border-slate-200/80 p-3 md:p-4 shrink-0">
+      <div class="max-w-3xl mx-auto">
+        <form id="chat-form" onsubmit="handleFormSubmit(event)" class="relative flex items-end gap-2 bg-white border border-slate-300 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 rounded-2xl p-2 shadow-xs transition">
+          <textarea
+            id="user-input"
+            rows="1"
+            placeholder="Ask a GK question, ECE problem, or just say hi..."
+            class="flex-1 resize-none max-h-36 bg-transparent border-0 focus:outline-none text-sm md:text-base text-slate-800 placeholder-slate-400 px-2 py-1.5"
+            oninput="autoResizeTextarea(this)"
+            onkeydown="handleTextareaKeydown(event)"
+          ></textarea>
+          <button
+            type="submit"
+            id="send-btn"
+            class="shrink-0 w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition shadow-xs disabled:opacity-40"
+            title="Send message"
+          >
+            <svg class="w-4 h-4 translate-x-[1px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </form>
+        <p class="text-[11px] text-slate-400 text-center mt-2">
+          Demo prototype running 100% locally in your browser. Click any of the <span class="font-medium text-slate-500">10 Demo Prompts</span> in the sidebar to test.
+        </p>
+      </div>
+    </div>
+  </main>
 
   <script>
-    const scenarios = [
+    /**
+     * Application State
+     */
+    let currentMode = 'thinkfirst'; // 'thinkfirst' | 'standard'
+    let reasoningStreak = 0;
+    let awaitingGuessFor = null; // Stores the KB entry currently waiting for user's initial thought
+    let chatHistory = [];
+    let currentChatTitle = null;
+
+    /**
+     * Lightweight Local Knowledge Base ("Brain")
+     * 10 Featured Demo Prompts + additional GK/Science/Tech entries
+     */
+    const KNOWLEDGE_BASE = [
       {
-        q: "In a series RC circuit with R = 10 kΩ and C = 100 µF, how long does it take to charge to ~63%?",
-        hint: "Think about the time constant formula τ = R × C. Just make sure you convert kΩ to Ω and µF to F first.",
-        ans: "Time constant τ = R × C = (10 × 10³ Ω) × (100 × 10⁻⁶ F) = 1 second. At 1τ, a capacitor charges to ~63.2% of the supply voltage."
+        id: 'rc_time',
+        isDemo: true,
+        label: 'RC Circuit Time Constant',
+        category: 'ECE',
+        prompt: 'In a series RC circuit with R = 10 kΩ and C = 100 µF, what is the time constant?',
+        keywords: ['rc circuit', 'time constant', '10 k', '100 uf', 'capacitor charge', 'tau'],
+        hint: 'Use the formula τ = R × C. Make sure to convert kilo-ohms (10³ Ω) and micro-farads (10⁻⁶ F) into base SI units first.',
+        answer: 'The time constant τ = R × C = (10 × 10³ Ω) × (100 × 10⁻⁶ F) = 1 second. At 1τ, a charging capacitor reaches ~63.2% of the supply voltage.'
       },
       {
-        q: "Why do we generally prefer negative feedback over positive feedback in amplifier circuits?",
-        hint: "Compare what happens when a signal increases slightly—does it get stabilized or blown up?",
-        ans: "Negative feedback subtracts a portion of the output from the input. It reduces distortion, increases bandwidth, and keeps the amplifier stable—unlike positive feedback, which pushes it toward oscillation."
+        id: 'ohms_law',
+        isDemo: true,
+        label: "What is Ohm's law?",
+        category: 'ECE',
+        prompt: "What is Ohm's law?",
+        keywords: ['ohm', 'ohms law', "ohm's law", 'voltage current resistance', 'v=ir'],
+        hint: 'Think about how voltage (V) pushes current (I) through a material that opposes it (resistance R).',
+        answer: "Ohm's law states that the electric current (I) flowing through a conductor is directly proportional to the voltage (V) across it and inversely proportional to its resistance (R): **V = I × R**."
+      },
+      {
+        id: 'negative_feedback',
+        isDemo: true,
+        label: 'Negative Feedback in Amplifiers',
+        category: 'ECE',
+        prompt: 'Why is negative feedback preferred in amplifiers?',
+        keywords: ['negative feedback', 'positive feedback', 'amplifier', 'op-amp', 'stability'],
+        hint: 'Compare what happens when the output drifts slightly higher: does subtracting a fraction of it stabilize the circuit or make it oscillate?',
+        answer: 'Negative feedback feeds a fraction of the output back out-of-phase to the input. This reduces distortion and noise, increases bandwidth, stabilizes gain, and prevents unwanted oscillations.'
+      },
+      {
+        id: 'microcontroller',
+        isDemo: true,
+        label: 'What is a Microcontroller?',
+        category: 'Tech',
+        prompt: 'What is a microcontroller?',
+        keywords: ['microcontroller', 'mcu', 'arduino', 'esp32', 'microprocessor'],
+        hint: 'Think of it as a tiny all-in-one computer chip. What three main parts sit together inside a single chip?',
+        answer: 'A microcontroller (MCU) is a compact integrated circuit designed to govern a specific operation in an embedded system. It combines a **CPU, memory (RAM/Flash), and input/output peripherals** on a single chip (e.g., Arduino Uno ATmega328P or ESP32).'
+      },
+      {
+        id: 'capital_india',
+        isDemo: true,
+        label: 'Capital of India',
+        category: 'GK',
+        prompt: 'What is the capital of India?',
+        keywords: ['capital of india', 'india capital', 'new delhi'],
+        hint: 'It is a planned city located in the northern part of India, named after the historic city surrounding it.',
+        answer: 'The capital of India is **New Delhi**. It became the official capital in 1931 and houses the Parliament, Rashtrapati Bhavan, and Supreme Court.'
+      },
+      {
+        id: 'speed_of_light',
+        isDemo: true,
+        label: 'Speed of Light',
+        category: 'Science',
+        prompt: 'What is the speed of light in a vacuum?',
+        keywords: ['speed of light', 'velocity of light', 'light speed', '3x10^8'],
+        hint: 'It is roughly 300,000 kilometers per second—the universal cosmic speed limit denoted by the letter **c**.',
+        answer: 'The speed of light in a vacuum is approximately **299,792 km/s** (commonly rounded to **3 × 10⁸ m/s**).'
+      },
+      {
+        id: 'largest_planet',
+        isDemo: true,
+        label: 'Largest Planet',
+        category: 'GK',
+        prompt: 'Which is the largest planet in our solar system?',
+        keywords: ['largest planet', 'biggest planet', 'solar system', 'jupiter'],
+        hint: 'It is a massive gas giant famous for its Great Red Spot storm and dozens of moons.',
+        answer: '**Jupiter** is the largest planet in our solar system—more than twice as massive as all the other planets combined.'
+      },
+      {
+        id: 'telephone',
+        isDemo: true,
+        label: 'Who invented the telephone?',
+        category: 'GK',
+        prompt: 'Who invented the telephone?',
+        keywords: ['invented the telephone', 'who invented telephone', 'telephone inventor', 'graham bell'],
+        hint: 'A Scottish-born inventor who received the first U.S. patent for the telephone in 1876.',
+        answer: '**Alexander Graham Bell** is credited with inventing and patenting the first practical telephone in 1876.'
+      },
+      {
+        id: 'python_creator',
+        isDemo: true,
+        label: 'Creator of Python',
+        category: 'Tech',
+        prompt: 'Who created the Python programming language?',
+        keywords: ['created python', 'creator of python', 'who made python', 'guido'],
+        hint: 'A Dutch programmer who released it in 1991 and named it after a famous British comedy group (Monty Python).',
+        answer: '**Guido van Rossum** created Python and first released it in 1991, prioritizing code readability and simplicity.'
+      },
+      {
+        id: 'photosynthesis',
+        isDemo: true,
+        label: 'What is Photosynthesis?',
+        category: 'Science',
+        prompt: 'What is photosynthesis?',
+        keywords: ['photosynthesis', 'plants make food', 'chlorophyll'],
+        hint: 'Think about the three ingredients plants take in (sunlight, water, and CO₂) and the two things they produce.',
+        answer: 'Photosynthesis is the process by which green plants use **sunlight, water, and carbon dioxide** (with chlorophyll) to make glucose (food) and release **oxygen**.'
+      },
+      // Extra GK/Science entries for broader coverage
+      {
+        id: 'capital_france',
+        isDemo: false,
+        label: 'Capital of France',
+        category: 'GK',
+        prompt: 'What is the capital of France?',
+        keywords: ['capital of france', 'france capital', 'paris'],
+        hint: 'Known as the "City of Light" and home to the Eiffel Tower.',
+        answer: 'The capital of France is **Paris**.'
+      },
+      {
+        id: 'capital_japan',
+        isDemo: false,
+        label: 'Capital of Japan',
+        category: 'GK',
+        prompt: 'What is the capital of Japan?',
+        keywords: ['capital of japan', 'japan capital', 'tokyo'],
+        hint: 'One of the world’s largest and most technologically advanced metropolitan areas.',
+        answer: 'The capital of Japan is **Tokyo**.'
+      },
+      {
+        id: 'what_is_ai',
+        isDemo: false,
+        label: 'What is AI?',
+        category: 'Tech',
+        prompt: 'What is Artificial Intelligence (AI)?',
+        keywords: ['what is ai', 'artificial intelligence', 'define ai'],
+        hint: 'Think about machines performing tasks that normally require human intelligence—like learning, reasoning, or recognizing patterns.',
+        answer: 'Artificial Intelligence (AI) is the simulation of human intelligence in machines designed to learn from data, recognize patterns, solve problems, and assist with decision-making.'
+      },
+      {
+        id: 'human_brain',
+        isDemo: false,
+        label: 'Human Brain Facts',
+        category: 'Science',
+        prompt: 'How many neurons are in the human brain?',
+        keywords: ['human brain', 'neurons', 'brain fact', 'brain'],
+        hint: 'It is a staggering number—tens of billions of specialized nerve cells working in parallel.',
+        answer: 'The human brain contains roughly **86 billion neurons**, forming trillions of connections (synapses) that power memory, emotion, and reasoning.'
       }
     ];
 
-    let current = 0;
-    let streak = 0;
+    /**
+     * Casual Greetings & Small Talk Engine (always friendly & instant)
+     */
+    function checkCasualChat(text) {
+      const clean = text.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
 
-    function loadScenario(index, btn) {
-      current = index;
-      document.querySelectorAll('.prompt-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-
-      document.getElementById('q-bad').innerText = scenarios[index].q;
-      document.getElementById('ans-bad').innerText = scenarios[index].ans;
-      document.getElementById('q-good').innerText = scenarios[index].q;
-      document.getElementById('ans-good').innerText = scenarios[index].ans;
-      document.getElementById('ans-good').classList.add('locked');
-
-      document.getElementById('user-thought').value = '';
-      document.getElementById('hint-box').style.display = 'none';
-      document.getElementById('unlock-btn').disabled = true;
-    }
-
-    function getHint() {
-      const thought = document.getElementById('user-thought').value.trim();
-      if (thought.length < 3) {
-        alert("Write even a short guess first—ThinkFirst nudges you to think before asking!");
-        return;
+      if (/^(hi|hello|hey|hii|yo|hola|namaste|good morning|good afternoon|good evening)$/.test(clean) || clean.startsWith('hi ') || clean.startsWith('hello ')) {
+        if (clean.includes('who are you')) {
+          return "Hey! I'm **ThinkFirst** — a redesigned AI chat experience built to help you *think with* AI instead of passively copy-pasting. Try asking me a GK question or clicking one of the 10 Demo Prompts on the left!";
+        }
+        return "Hey there! 👋 I'm **ThinkFirst**. How can I help you today? You can chat casually, ask a GK or ECE question, or toggle between **ThinkFirst Guided Mode** and **Standard AI** to compare the difference.";
       }
-      const hintBox = document.getElementById('hint-box');
-      hintBox.innerText = "Hint: " + scenarios[current].hint;
-      hintBox.style.display = 'block';
-      document.getElementById('unlock-btn').disabled = false;
-
-      streak++;
-      document.getElementById('streak').innerText = streak;
+      if (clean.includes('how are you')) {
+        return "I'm doing great and ready to think! 😊 How about you? Want to test a quick science or GK question?";
+      }
+      if (clean.includes('who are you') || clean.includes('what are you')) {
+        return "I'm **ThinkFirst**, a prototype redesigning the human–AI experience. In **Standard AI mode**, I give instant answers. In **ThinkFirst mode**, I gently ask for your initial guess and offer a hint first so your brain stays sharp.";
+      }
+      if (clean.includes('what can you do') || clean.includes('help')) {
+        return "I can chat casually, answer basic **GK, Science, and ECE** questions from my local brain, and demonstrate how **intentional friction** improves learning. Check out the **10 Demo Prompts** in the sidebar!";
+      }
+      if (/^(thanks|thank you|thx|tq|awesome|cool|nice)$/.test(clean)) {
+        return "You're very welcome! Keep that curiosity going. 🧠 Anything else you'd like to explore?";
+      }
+      if (/^(bye|goodbye|see you|cya)$/.test(clean)) {
+        return "Goodbye! Remember: think first, ask AI second. See you next time! 👋";
+      }
+      return null;
     }
 
-    function unlockAnswer() {
-      document.getElementById('ans-good').classList.remove('locked');
+    /**
+     * Find matching entry in local Knowledge Base
+     */
+    function findKnowledgeMatch(text) {
+      const lower = text.toLowerCase();
+      let bestMatch = null;
+      let bestScore = 0;
+
+      for (const item of KNOWLEDGE_BASE) {
+        let score = 0;
+        for (const kw of item.keywords) {
+          if (lower.includes(kw)) score += kw.length;
+        }
+        if (lower.includes(item.label.toLowerCase())) score += 10;
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = item;
+        }
+      }
+      return bestScore >= 3 ? bestMatch : null;
     }
 
-    loadScenario(0);
+    /**
+     * Initialize UI on page load
+     */
+    function initApp() {
+      renderDemoPrompts();
+      updateModeUI();
+    }
+
+    function renderDemoPrompts() {
+      const container = document.getElementById('demo-prompts-list');
+      const demos = KNOWLEDGE_BASE.filter(k => k.isDemo);
+      container.innerHTML = demos.map(item => `
+        <button onclick="sendQuickPrompt('${item.prompt.replace(/'/g, "\\'")}')" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-100 transition group flex items-start gap-2">
+          <span class="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-100 group-hover:bg-white text-slate-500 border border-slate-200/80 shrink-0 mt-0.5">${item.category}</span>
+          <span class="text-xs font-medium text-slate-700 group-hover:text-emerald-700 leading-snug">${item.label}</span>
+        </button>
+      `).join('');
+    }
+
+    /**
+     * Sidebar toggle for mobile
+     */
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Mode Switching
+     */
+    function setMode(mode) {
+      currentMode = mode;
+      awaitingGuessFor = null; // Clear any pending guess state when switching
+      updateModeUI();
+    }
+
+    function toggleModeQuick() {
+      setMode(currentMode === 'thinkfirst' ? 'standard' : 'thinkfirst');
+    }
+
+    function updateModeUI() {
+      const tfBtn = document.getElementById('mode-thinkfirst-btn');
+      const stBtn = document.getElementById('mode-standard-btn');
+      const desc = document.getElementById('mode-desc');
+      const badge = document.getElementById('header-mode-badge');
+
+      if (currentMode === 'thinkfirst') {
+        tfBtn.className = 'text-xs font-semibold py-1.5 px-2 rounded-md transition bg-white text-emerald-700 shadow-xs';
+        stBtn.className = 'text-xs font-semibold py-1.5 px-2 rounded-md transition text-slate-600 hover:text-slate-900';
+        desc.innerText = 'Adds healthy friction: asks your guess first, gives a hint, then unlocks the answer.';
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ThinkFirst Guided Mode';
+      } else {
+        stBtn.className = 'text-xs font-semibold py-1.5 px-2 rounded-md transition bg-white text-rose-700 shadow-xs';
+        tfBtn.className = 'text-xs font-semibold py-1.5 px-2 rounded-md transition text-slate-600 hover:text-slate-900';
+        desc.innerText = 'Instant-answer mode: gives the full answer right away with zero friction.';
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Standard AI Mode';
+      }
+    }
+
+    /**
+     * Start a new chat session
+     */
+    function startNewChat() {
+      if (currentChatTitle) {
+        chatHistory.unshift(currentChatTitle);
+        renderChatHistory();
+      }
+      currentChatTitle = null;
+      awaitingGuessFor = null;
+
+      const list = document.getElementById('messages-list');
+      list.innerHTML = '';
+      // Re-create welcome screen
+      list.innerHTML = `
+        <div id="welcome-screen" class="py-8 md:py-14 text-center space-y-6">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 00-6 6c0 1.66.67 3.16 1.76 4.24.44.44.74 1.02.74 1.64V16a2 2 0 002 2h3a2 2 0 002-2v-1.12c0-.62.3-1.2.74-1.64A5.98 5.98 0 0018 9a6 6 0 00-6-6z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 21h6" />
+            </svg>
+          </div>
+          <div class="space-y-2 max-w-xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">How can we think through this today?</h2>
+            <p class="text-sm md:text-base text-slate-500">
+              Say <span class="font-medium text-slate-700">"hi"</span> for a casual chat, or ask a GK/Science question to see how
+              <span class="font-semibold text-emerald-700">ThinkFirst Guided Mode</span> protects critical thinking.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-2xl mx-auto text-left pt-2">
+            <button onclick="sendQuickPrompt('Hi! Who are you?')" class="p-3.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl transition shadow-2xs group">
+              <p class="text-sm font-medium text-slate-800 group-hover:text-emerald-700">👋 Hi! Who are you?</p>
+              <p class="text-xs text-slate-500 mt-0.5">Test friendly casual conversation</p>
+            </button>
+            <button onclick="sendQuickPrompt('What is Ohm\\'s law?')" class="p-3.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl transition shadow-2xs group">
+              <p class="text-sm font-medium text-slate-800 group-hover:text-emerald-700">⚡ What is Ohm's law?</p>
+              <p class="text-xs text-slate-500 mt-0.5">Core electronics & physics concept</p>
+            </button>
+            <button onclick="sendQuickPrompt('What is the capital of India?')" class="p-3.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl transition shadow-2xs group">
+              <p class="text-sm font-medium text-slate-800 group-hover:text-emerald-700">🇮🇳 What is the capital of India?</p>
+              <p class="text-xs text-slate-500 mt-0.5">Quick general knowledge check</p>
+            </button>
+            <button onclick="sendQuickPrompt('In a series RC circuit with R = 10 kΩ and C = 100 µF, what is the time constant?')" class="p-3.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl transition shadow-2xs group">
+              <p class="text-sm font-medium text-slate-800 group-hover:text-emerald-700">📐 RC Circuit Time Constant</p>
+              <p class="text-xs text-slate-500 mt-0.5">Try ThinkFirst guided problem solving</p>
+            </button>
+          </div>
+        </div>
+      `;
+      toggleSidebar(false);
+    }
+
+    function renderChatHistory() {
+      const section = document.getElementById('history-section');
+      const list = document.getElementById('chat-history-list');
+      if (chatHistory.length === 0) return;
+      section.classList.remove('hidden');
+      list.innerHTML = chatHistory.slice(0, 5).map(title => `
+        <div class="px-2.5 py-1.5 text-xs text-slate-600 truncate rounded-lg bg-slate-50 border border-slate-100">
+          💬 ${escapeHtml(title)}
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Textarea Helpers
+     */
+    function autoResizeTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+    }
+
+    function handleTextareaKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleFormSubmit(e);
+      }
+    }
+
+    function sendQuickPrompt(text) {
+      const input = document.getElementById('user-input');
+      input.value = text;
+      autoResizeTextarea(input);
+      toggleSidebar(false);
+      processUserMessage(text);
+      input.value = '';
+      input.style.height = 'auto';
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('user-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      processUserMessage(text);
+      input.value = '';
+      input.style.height = 'auto';
+    }
+
+    /**
+     * Main Message Processing Pipeline
+     */
+    function processUserMessage(text) {
+      hideWelcomeScreen();
+      if (!currentChatTitle) {
+        currentChatTitle = text.length > 28 ? text.substring(0, 28) + '...' : text;
+      }
+
+      appendUserMessage(text);
+
+      // Show typing indicator
+      const typingId = showTypingIndicator();
+
+      setTimeout(() => {
+        removeTypingIndicator(typingId);
+
+        // 1. If we are waiting for a user's initial guess in ThinkFirst Mode
+        if (awaitingGuessFor && currentMode === 'thinkfirst') {
+          // Increment Reasoning Streak!
+          reasoningStreak++;
+          document.getElementById('streak-count').innerText = reasoningStreak;
+
+          const item = awaitingGuessFor;
+          awaitingGuessFor = null;
+          appendGuidedHintCard(item, text);
+          scrollToBottom();
+          return;
+        }
+
+        // 2. Check casual small talk (instant & friendly in both modes)
+        const casualReply = checkCasualChat(text);
+        if (casualReply) {
+          appendAIMessage(casualReply, 'Casual Chat');
+          scrollToBottom();
+          return;
+        }
+
+        // 3. Check local Knowledge Base
+        const match = findKnowledgeMatch(text);
+        if (match) {
+          if (currentMode === 'standard') {
+            appendAIMessage(match.answer, 'Standard AI • Instant Answer', 'rose');
+          } else {
+            awaitingGuessFor = match;
+            appendThinkFirstPrompt(match);
+          }
+          scrollToBottom();
+          return;
+        }
+
+        // 4. Graceful Fallback for unknown queries
+        appendFallbackMessage(text);
+        scrollToBottom();
+      }, 550);
+    }
+
+    function hideWelcomeScreen() {
+      const welcome = document.getElementById('welcome-screen');
+      if (welcome) welcome.remove();
+    }
+
+    function scrollToBottom() {
+      const container = document.getElementById('chat-container');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function formatSimpleMarkdown(str) {
+      return escapeHtml(str).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.innerText = text;
+      return div.innerHTML;
+    }
+
+    /**
+     * DOM Rendering Functions
+     */
+    function appendUserMessage(text) {
+      const list = document.getElementById('messages-list');
+      const div = document.createElement('div');
+      div.className = 'flex justify-end msg-enter';
+      div.innerHTML = `
+        <div class="max-w-[82%] sm:max-w-[75%] bg-slate-900 text-white px-4 py-2.5 rounded-2xl rounded-tr-sm text-sm md:text-[15px] leading-relaxed shadow-xs">
+          ${escapeHtml(text)}
+        </div>
+      `;
+      list.appendChild(div);
+      scrollToBottom();
+    }
+
+    function appendAIMessage(text, tag = 'ThinkFirst', tone = 'emerald') {
+      const list = document.getElementById('messages-list');
+      const badgeClass = tone === 'rose'
+        ? 'bg-rose-50 text-rose-700 border-rose-200'
+        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      const avatarClass = tone === 'rose' ? 'bg-rose-600' : 'bg-emerald-600';
+
+      const div = document.createElement('div');
+      div.className = 'flex items-start gap-3 msg-enter';
+      div.innerHTML = `
+        <div class="w-8 h-8 rounded-xl ${avatarClass} text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs text-xs font-bold">
+          AI
+        </div>
+        <div class="flex-1 min-w-0 max-w-[85%] bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-4 shadow-2xs space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badgeClass}">${tag}</span>
+          </div>
+          <div class="text-sm md:text-[15px] text-slate-800 leading-relaxed">${formatSimpleMarkdown(text)}</div>
+          ${tone === 'rose' ? '<p class="text-[11px] text-rose-600 pt-1">Tip: Switch to <strong>ThinkFirst Mode</strong> to practice active recall instead of instant answers.</p>' : ''}
+        </div>
+      `;
+      list.appendChild(div);
+    }
+
+    function appendThinkFirstPrompt(item) {
+      const list = document.getElementById('messages-list');
+      const div = document.createElement('div');
+      div.className = 'flex items-start gap-3 msg-enter';
+      div.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs text-xs font-bold">
+          🧠
+        </div>
+        <div class="flex-1 min-w-0 max-w-[88%] bg-white border border-emerald-200 rounded-2xl rounded-tl-sm p-4 shadow-xs space-y-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Step 1 • Think First</span>
+            <span class="text-[10px] font-medium text-slate-500">${item.category} Question</span>
+          </div>
+          <p class="text-sm md:text-[15px] text-slate-800 leading-relaxed">
+            Good question! Before I give you the answer, <strong>what’s your initial guess or approach?</strong>
+          </p>
+          <p class="text-xs text-slate-500">
+            Type even a rough thought below — I’ll unlock a <strong>Guided Hint</strong> and increase your Reasoning Streak.
+          </p>
+        </div>
+      `;
+      list.appendChild(div);
+    }
+
+    function appendGuidedHintCard(item, userGuess) {
+      const list = document.getElementById('messages-list');
+      const revealId = 'ans-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      const btnId = 'btn-' + revealId;
+
+      const div = document.createElement('div');
+      div.className = 'flex items-start gap-3 msg-enter';
+      div.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs text-xs font-bold">
+          🧠
+        </div>
+        <div class="flex-1 min-w-0 max-w-[88%] bg-white border border-emerald-200 rounded-2xl rounded-tl-sm p-4 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Step 2 • Guided Hint Unlocked</span>
+            <span class="text-[11px] font-semibold text-emerald-700">+1 Reasoning Streak 🔥</span>
+          </div>
+
+          <div class="text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-lg px-3 py-2">
+            Your thought: <span class="italic text-slate-700">"${escapeHtml(userGuess)}"</span>
+          </div>
+
+          <div class="bg-blue-50/70 border-l-4 border-blue-500 rounded-r-lg p-3 text-sm text-blue-950 leading-relaxed">
+            <strong>Hint:</strong> ${formatSimpleMarkdown(item.hint)}
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Full Answer</span>
+              <button id="${btnId}" onclick="revealAnswer('${revealId}', '${btnId}')" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg transition shadow-2xs">
+                Reveal Full Answer
+              </button>
+            </div>
+            <div id="${revealId}" class="answer-blur bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-800 leading-relaxed">
+              ${formatSimpleMarkdown(item.answer)}
+            </div>
+          </div>
+        </div>
+      `;
+      list.appendChild(div);
+    }
+
+    function revealAnswer(answerId, btnId) {
+      const el = document.getElementById(answerId);
+      const btn = document.getElementById(btnId);
+      if (el) el.classList.add('answer-revealed');
+      if (btn) {
+        btn.innerText = 'Revealed ✓';
+        btn.disabled = true;
+        btn.className = 'text-xs font-semibold bg-slate-100 text-slate-500 px-3 py-1.5 rounded-lg cursor-default';
+      }
+    }
+
+    function appendFallbackMessage(text) {
+      const list = document.getElementById('messages-list');
+      const div = document.createElement('div');
+      div.className = 'flex items-start gap-3 msg-enter';
+      div.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-slate-700 text-white flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">AI</div>
+        <div class="flex-1 min-w-0 max-w-[85%] bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-4 shadow-2xs space-y-2">
+          <p class="text-sm text-slate-700 leading-relaxed">
+            I'm running on a lightweight <strong>local demo brain</strong> right now, so I don't have an exact answer for <em>"${escapeHtml(text)}"</em> yet.
+          </p>
+          <p class="text-xs text-slate-500">
+            Try saying <strong>"hi"</strong>, or click any of these ready-made demo questions:
+          </p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button onclick="sendQuickPrompt('What is Ohm\\'s law?')" class="text-xs bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200 transition">Ohm's Law</button>
+            <button onclick="sendQuickPrompt('What is the speed of light in a vacuum?')" class="text-xs bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200 transition">Speed of Light</button>
+            <button onclick="sendQuickPrompt('Who created the Python programming language?')" class="text-xs bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200 transition">Creator of Python</button>
+          </div>
+        </div>
+      `;
+      list.appendChild(div);
+    }
+
+    function showTypingIndicator() {
+      const list = document.getElementById('messages-list');
+      const id = 'typing-' + Date.now();
+      const div = document.createElement('div');
+      div.id = id;
+      div.className = 'flex items-center gap-3 msg-enter';
+      div.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-slate-200 text-slate-500 flex items-center justify-center shrink-0 text-xs font-bold">•••</div>
+        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 shadow-2xs flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-slate-400 dot-1"></span>
+          <span class="w-2 h-2 rounded-full bg-slate-400 dot-2"></span>
+          <span class="w-2 h-2 rounded-full bg-slate-400 dot-3"></span>
+        </div>
+      `;
+      list.appendChild(div);
+      scrollToBottom();
+      return id;
+    }
+
+    function removeTypingIndicator(id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    }
+
+    // Boot up
+    window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
