@@ -3,115 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ThinkFirst AI</title>
+  <title>THinkFirst — Think with AI</title>
   <style>
     :root {
-      --bg: #131314;
-      --surface: #1e1f20;
-      --surface-hover: #2a2b2e;
-      --text: #e3e3e3;
-      --muted: #9aa0a6;
-      --border: #2f3136;
-      --user-bg: #2a2b2e;
-      --accent: #4f9cf9;
-      --accent-soft: #1a2c42;
+      --bg: #0d0d0d;
+      --surface: #171717;
+      --surface-hover: #222222;
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --border: #2e2e2e;
+      --red: #b91c1c;
+      --red-bright: #dc2626;
+      --red-soft: #2a1010;
+      --user-bg: #242424;
       --green: #34d399;
-      --green-soft: #0f2920;
-      --blue-soft: #172536;
-      --orange-soft: #2e2014;
-      --orange: #fbbf24;
-      --red: #f87171;
-      --red-soft: #331919;
+      --green-soft: #0e241b;
     }
 
     body.light {
       --bg: #ffffff;
-      --surface: #f0f4f9;
-      --surface-hover: #e4eaf1;
-      --text: #1f1f1f;
-      --muted: #5f6368;
-      --border: #e0e3e7;
-      --user-bg: #f0f4f9;
-      --accent: #1a73e8;
-      --accent-soft: #e8f0fe;
-      --green: #0d9488;
-      --green-soft: #e6f4f1;
-      --blue-soft: #e8f0fe;
-      --orange-soft: #fef3c7;
-      --orange: #b45309;
-      --red: #dc2626;
-      --red-soft: #fee2e2;
+      --surface: #f7f7f7;
+      --surface-hover: #ebebeb;
+      --text: #111111;
+      --muted: #525252;
+      --border: #d4d4d4;
+      --red: #b91c1c;
+      --red-bright: #991b1b;
+      --red-soft: #fef2f2;
+      --user-bg: #f0f0f0;
+      --green: #047857;
+      --green-soft: #ecfdf5;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { display: flex; height: 100vh; background: var(--bg); color: var(--text); overflow: hidden; transition: background 0.2s, color 0.2s; }
 
     /* Sidebar */
-    .sidebar { width: 280px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px; gap: 12px; flex-shrink: 0; }
-    .brand-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px; }
-    .brand { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
-    .theme-btn { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 5px 9px; border-radius: 99px; font-size: 12px; cursor: pointer; }
+    .sidebar { width: 290px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px; gap: 12px; flex-shrink: 0; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; padding: 4px; }
+    .brand { font-family: "Times New Roman", Times, serif; font-size: 22px; font-weight: 700; color: var(--red-bright); letter-spacing: 0.01em; }
+    .slogan { font-family: "Times New Roman", Times, serif; font-size: 12px; color: var(--muted); font-style: italic; margin-top: -2px; }
+    .theme-btn { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 99px; font-size: 12px; cursor: pointer; }
     .theme-btn:hover { background: var(--surface-hover); }
 
     .new-chat-btn { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 10px 14px; border-radius: 99px; cursor: pointer; font-weight: 600; font-size: 13.5px; text-align: left; }
     .new-chat-btn:hover { background: var(--surface-hover); }
 
-    .mode-box { background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 12px; font-size: 12.5px; }
-    .mode-box label { display: block; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    .mode-toggle { display: flex; gap: 6px; }
-    .mode-btn { flex: 1; padding: 7px 8px; border: none; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; background: var(--surface); color: var(--muted); }
-    .mode-btn.active { background: var(--accent); color: #fff; }
-    .mode-btn.active.std { background: var(--red); color: #fff; }
+    .mode-box { background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 12px; }
+    .mode-box label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; font-weight: 700; }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mode-btn { padding: 8px 6px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 700; background: var(--surface); color: var(--text); transition: 0.15s; }
+    .mode-btn:hover { border-color: var(--red); }
+    .mode-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
 
-    .streak-pill { background: var(--green-soft); color: var(--green); padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; }
+    .streak-pill { background: var(--red-soft); color: var(--red-bright); border: 1px solid var(--red); padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; }
 
     .demo-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; }
-    .demo-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 6px 6px 4px; }
+    .demo-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 6px 4px 4px; font-weight: 700; }
     .demo-item { background: transparent; border: none; color: var(--text); text-align: left; padding: 7px 9px; border-radius: 8px; font-size: 12.5px; cursor: pointer; line-height: 1.35; opacity: 0.9; }
     .demo-item:hover { background: var(--surface-hover); opacity: 1; }
 
     /* Main */
     .main { flex: 1; display: flex; flex-direction: column; height: 100vh; }
-    .topbar { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; font-weight: 600; font-size: 15px; border-bottom: 1px solid var(--border); }
-    .status-tag { font-size: 12px; padding: 5px 12px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-    .status-tag.std { background: var(--red-soft); color: var(--red); }
+    .topbar { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 2px solid var(--red); background: var(--surface); }
+    .topbar h1 { font-family: "Times New Roman", Times, serif; font-size: 20px; font-weight: 700; }
+    .status-tag { font-size: 12px; padding: 5px 12px; border-radius: 99px; background: var(--red); color: #fff; font-weight: 600; }
 
-    .chat-area { flex: 1; overflow-y: auto; padding: 28px 20px; display: flex; flex-direction: column; gap: 18px; max-width: 820px; width: 100%; margin: 0 auto; }
-    .msg { max-width: 85%; font-size: 15px; line-height: 1.6; white-space: pre-wrap; }
-    .msg.user { align-self: flex-end; background: var(--user-bg); color: var(--text); padding: 12px 18px; border-radius: 20px; border-bottom-right-radius: 6px; }
-    .msg.ai { align-self: flex-start; background: transparent; color: var(--text); padding: 6px 4px; }
-    .msg.cheer { background: var(--green-soft); color: var(--green); padding: 12px 16px; border-radius: 14px; border: 1px solid var(--green); }
-    .msg.hint { background: var(--blue-soft); color: var(--text); padding: 12px 16px; border-radius: 14px; border-left: 3px solid var(--accent); }
-    .msg.reveal { background: var(--orange-soft); color: var(--text); padding: 12px 16px; border-radius: 14px; border-left: 3px solid var(--orange); }
+    .chat-area { flex: 1; overflow-y: auto; padding: 28px 20px; display: flex; flex-direction: column; gap: 18px; max-width: 860px; width: 100%; margin: 0 auto; }
+    .msg { max-width: 88%; font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: var(--user-bg); color: var(--text); padding: 12px 18px; border-radius: 18px; border-bottom-right-radius: 4px; }
+    .msg.ai { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 14px 16px; border-radius: 14px; border-bottom-left-radius: 4px; }
+    .msg.cheer { background: var(--green-soft); color: var(--green); border: 1px solid var(--green); }
+    .msg.hint { background: var(--red-soft); border-left: 4px solid var(--red); }
+
+    /* Cards for Explore & Compare */
+    .explore-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    @media (max-width: 720px) { .explore-grid { grid-template-columns: 1fr; } }
+    .sub-card { background: var(--bg); border: 1px solid var(--border); border-top: 3px solid var(--red); border-radius: 8px; padding: 10px; font-size: 13px; }
+    .sub-card strong { display: block; color: var(--red-bright); margin-bottom: 4px; font-family: "Times New Roman", Times, serif; font-size: 14px; }
+    .merge-box { margin-top: 10px; background: var(--bg); border: 1px dashed var(--red); border-radius: 8px; padding: 10px; font-size: 13px; }
+
+    .compare-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; background: var(--bg); }
+    .compare-table th { background: var(--red); color: #fff; text-align: left; padding: 8px 10px; font-family: "Times New Roman", Times, serif; }
+    .compare-table td { border: 1px solid var(--border); padding: 8px 10px; vertical-align: top; }
 
     .input-wrap { padding: 12px 20px 20px; }
-    .input-box { max-width: 820px; margin: 0 auto; display: flex; gap: 10px; background: var(--surface); border: 1px solid var(--border); padding: 8px 10px 8px 18px; border-radius: 99px; }
-    input[type="text"] { flex: 1; background: transparent; border: none; color: var(--text); font-size: 15px; outline: none; }
+    .input-box { max-width: 860px; margin: 0 auto; display: flex; gap: 10px; background: var(--surface); border: 1px solid var(--border); padding: 8px 10px 8px 18px; border-radius: 99px; }
+    input[type="text"] { flex: 1; background: transparent; border: none; color: var(--text); font-size: 14.5px; outline: none; }
     input[type="text"]::placeholder { color: var(--muted); }
-    .send-btn { background: var(--accent); color: #fff; border: none; padding: 9px 18px; border-radius: 99px; font-weight: 600; cursor: pointer; font-size: 13.5px; }
-    .send-btn:hover { opacity: 0.9; }
+    .send-btn { background: var(--red); color: #fff; border: none; padding: 9px 20px; border-radius: 99px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
+    .send-btn:hover { background: var(--red-bright); }
   </style>
 </head>
 <body>
 
   <aside class="sidebar">
     <div class="brand-row">
-      <div class="brand">ThinkFirst</div>
+      <div>
+        <div class="brand">THinkFirst</div>
+        <div class="slogan">Think with AI</div>
+      </div>
       <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">Light</button>
     </div>
 
     <button class="new-chat-btn" onclick="resetChat()">+ New chat</button>
 
     <div class="mode-box">
-      <label>Mode</label>
-      <div class="mode-toggle">
-        <button id="btn-think" class="mode-btn active" onclick="setMode('think')">ThinkFirst</button>
-        <button id="btn-std" class="mode-btn" onclick="setMode('std')">Standard AI</button>
+      <label>Switchable Modes</label>
+      <div class="mode-grid">
+        <button id="btn-explore" class="mode-btn active" onclick="setMode('explore')">Explore</button>
+        <button id="btn-coach" class="mode-btn" onclick="setMode('coach')">Coach</button>
+        <button id="btn-compare" class="mode-btn" onclick="setMode('compare')">Compare</button>
+        <button id="btn-direct" class="mode-btn" onclick="setMode('direct')">Direct</button>
       </div>
     </div>
 
     <div class="streak-pill">
-      <span>Reasoning Streak</span>
+      <span>Coach Mastery Streak</span>
       <span id="streak">0</span>
     </div>
 
@@ -123,15 +131,15 @@
 
   <main class="main">
     <div class="topbar">
-      <span>ThinkFirst AI</span>
-      <span id="mode-tag" class="status-tag">ThinkFirst Mode</span>
+      <h1>THinkFirst — Human–AI Workspace</h1>
+      <span id="mode-tag" class="status-tag">Explore Mode • Ideation</span>
     </div>
 
     <div class="chat-area" id="chat-area"></div>
 
     <div class="input-wrap">
       <form class="input-box" onsubmit="handleSend(event)">
-        <input type="text" id="user-input" placeholder="Say hi, ask a question, or try your answer..." autocomplete="off" />
+        <input type="text" id="user-input" placeholder="Say hi, pick a question, or type your answer..." autocomplete="off" />
         <button type="submit" class="send-btn">Send</button>
       </form>
     </div>
@@ -139,7 +147,7 @@
 
   <script>
     const brain = [
-      { q: "What is the capital of India?", keywords: ["new delhi", "delhi"], hint: "It's a union territory in northern India, home to India Gate.", ans: "The capital of India is New Delhi." },
+      { q: "What is the capital of India?", keywords: ["new delhi", "delhi"], hint: "It's a union territory in northern India, home to India Gate.", ans: "New Delhi is the capital of India." },
       { q: "Who is known as the Father of the Indian Constitution?", keywords: ["ambedkar", "bhimrao"], hint: "He chaired the Drafting Committee of the Constitution.", ans: "Dr. B. R. Ambedkar is known as the Father of the Indian Constitution." },
       { q: "Which planet is known as the Red Planet?", keywords: ["mars"], hint: "It's the 4th planet from the Sun, tinted red by iron oxide.", ans: "Mars is known as the Red Planet." },
       { q: "What is the SI unit of electrical resistance?", keywords: ["ohm", "ohms", "ω"], hint: "Named after the physicist who gave V = I × R.", ans: "The SI unit of electrical resistance is the Ohm (Ω)." },
@@ -150,25 +158,27 @@
       { q: "Who wrote Jana Gana Mana?", keywords: ["rabindranath", "tagore"], hint: "A famous Bengali poet who won the 1913 Nobel Prize in Literature.", ans: "Rabindranath Tagore wrote Jana Gana Mana." },
       { q: "What does CPU stand for?", keywords: ["central processing unit"], hint: "Three words—the main 'brain' of a computer.", ans: "CPU stands for Central Processing Unit." },
       { q: "Which river is the longest in India?", keywords: ["ganga", "ganges"], hint: "It starts in the Himalayas and flows into the Bay of Bengal.", ans: "The Ganga (Ganges) is the longest river in India." },
-      { q: "What is the chemical symbol for Gold?", keywords: ["au"], hint: "It comes from the Latin word 'aurum', meaning shining dawn.", ans: "The chemical symbol for Gold is Au." },
-      { q: "How many continents are there on Earth?", keywords: ["7", "seven"], hint: "Asia, Africa, North America, South America, Antarctica, Europe, and...", ans: "There are 7 continents on Earth." },
-      { q: "Which organ pumps blood through the human body?", keywords: ["heart"], hint: "It's a fist-sized muscle in your chest that beats nonstop.", ans: "The heart pumps blood throughout the body." },
-      { q: "What is the boiling point of water at sea level in Celsius?", keywords: ["100", "100c", "100°c"], hint: "It's a nice round three-digit number.", ans: "Water boils at 100°C at sea level." },
-      { q: "What does RAM stand for in computers?", keywords: ["random access memory"], hint: "Three words—it's your system's fast, temporary memory.", ans: "RAM stands for Random Access Memory." },
-      { q: "Which metal is liquid at room temperature?", keywords: ["mercury", "hg"], hint: "You used to see it inside old glass thermometers.", ans: "Mercury (Hg) is liquid at room temperature." },
+      { q: "What is the chemical symbol for Gold?", keywords: ["au"], hint: "Comes from the Latin word 'aurum', meaning shining dawn.", ans: "The chemical symbol for Gold is Au." },
+      { q: "How many continents are there on Earth?", keywords: ["7", "seven"], hint: "Asia, Africa, North & South America, Antarctica, Europe, and...", ans: "There are 7 continents on Earth." },
+      { q: "Which organ pumps blood through the human body?", keywords: ["heart"], hint: "A fist-sized muscle in your chest that beats nonstop.", ans: "The heart pumps blood throughout the body." },
+      { q: "What is the boiling point of water at sea level in Celsius?", keywords: ["100", "100c", "100°c"], hint: "A nice round three-digit number.", ans: "Water boils at 100°C at sea level." },
+      { q: "What does RAM stand for in computers?", keywords: ["random access memory"], hint: "Three words—fast, temporary system memory.", ans: "RAM stands for Random Access Memory." },
+      { q: "Which metal is liquid at room temperature?", keywords: ["mercury", "hg"], hint: "Used inside old glass thermometers.", ans: "Mercury (Hg) is liquid at room temperature." },
       { q: "What is the SI unit of frequency?", keywords: ["hertz", "hz"], hint: "One cycle per second—shortened to Hz.", ans: "The SI unit of frequency is the Hertz (Hz)." },
       { q: "Who invented the telephone?", keywords: ["graham bell", "bell"], hint: "Alexander ______ ____.", ans: "Alexander Graham Bell invented the telephone." },
-      { q: "What is the value of π (pi) up to two decimal places?", keywords: ["3.14"], hint: "It starts with 3 followed by one and four.", ans: "π (pi) up to two decimal places is 3.14." }
+      { q: "What is the value of π (pi) up to two decimal places?", keywords: ["3.14"], hint: "Starts with 3 followed by one and four.", ans: "π (pi) up to two decimal places is 3.14." }
     ];
 
-    const cheers = [
-      "Yes! Nailed it 🎉",
-      "Spot on! Nice thinking!",
-      "You got it right! Awesome!",
-      "Boom! Exactly right!"
-    ];
+    const modeMeta = {
+      explore: "Explore Mode • Ideation",
+      coach: "Coach Mode • Mastery",
+      compare: "Compare Mode • Trade-offs",
+      direct: "Direct Mode • Lookups"
+    };
 
-    let mode = "think";
+    const cheers = ["Yes! Nailed it 🎉", "Spot on! Nice thinking!", "You got it right! Awesome!", "Boom! Exactly right!"];
+
+    let mode = "explore";
     let streak = 0;
     let activeQuestion = null;
 
@@ -194,18 +204,18 @@
 
     function setMode(m) {
       mode = m;
-      document.getElementById("btn-think").className = m === "think" ? "mode-btn active" : "mode-btn";
-      document.getElementById("btn-std").className = m === "std" ? "mode-btn active std" : "mode-btn";
-      const tag = document.getElementById("mode-tag");
-      tag.className = m === "think" ? "status-tag" : "status-tag std";
-      tag.innerText = m === "think" ? "ThinkFirst Mode" : "Standard AI";
+      ["explore", "coach", "compare", "direct"].forEach(id => {
+        document.getElementById(`btn-${id}`).classList.toggle("active", id === m);
+      });
+      document.getElementById("mode-tag").innerText = modeMeta[m];
       activeQuestion = null;
     }
 
-    function addMsg(text, cls = "ai") {
+    function addMsg(content, cls = "ai", isHTML = false) {
       const div = document.createElement("div");
       div.className = `msg ${cls}`;
-      div.innerText = text;
+      if (isHTML) div.innerHTML = content;
+      else div.innerText = content;
       chatArea.appendChild(div);
       chatArea.scrollTop = chatArea.scrollHeight;
     }
@@ -213,7 +223,7 @@
     function resetChat() {
       chatArea.innerHTML = "";
       activeQuestion = null;
-      addMsg("Hey there! Great to chat with you. Pick any of the 20 questions on the left, or just say hi!");
+      addMsg("Hey! Welcome to THinkFirst. Switch between Explore, Coach, Compare, and Direct on the left, then click any of the 20 demo questions (or just say hi!).");
     }
 
     function isCorrect(text, keywords) {
@@ -226,6 +236,34 @@
       return brain.find(item => clean.includes(item.q.toLowerCase().slice(0, 16)) || item.q.toLowerCase() === clean);
     }
 
+    function renderExplore(item) {
+      return `
+        <div><strong>Explore Possibilities</strong> for: <em>${item.q}</em></div>
+        <div class="explore-grid">
+          <div class="sub-card"><strong>Conventional</strong>Standard textbook view:<br/>${item.ans}</div>
+          <div class="sub-card"><strong>Contrarian</strong>Challenge the assumption: What if this answer didn't hold—where or when would the rule change or break down?</div>
+          <div class="sub-card"><strong>What-If</strong>Imagine flipping one variable or scaling this idea up 10×. What new question pops up?</div>
+        </div>
+        <div class="merge-box"><strong>Merged Insight:</strong> Pair the core fact (${item.ans}) with one critical "why" question so you remember the concept, not just the words.</div>
+      `;
+    }
+
+    function renderCompare(item) {
+      return `
+        <div><strong>Compare Trade-offs</strong> for: <em>${item.q}</em></div>
+        <table class="compare-table">
+          <thead>
+            <tr><th>Approach</th><th>Effort</th><th>Cost / Risk</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Quick Lookup</strong><br/>Read answer immediately</td><td>Low</td><td>High risk of forgetting later</td></tr>
+            <tr><td><strong>Guided Practice</strong><br/>Try → Hint → Reveal</td><td>Medium</td><td>Low risk; builds real recall</td></tr>
+            <tr><td><strong>Deep Exploration</strong><br/>Conventional vs. What-If</td><td>High</td><td>Best for transfer &amp; new ideas</td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+
     function handleSend(e) {
       e.preventDefault();
       const text = input.value.trim();
@@ -234,7 +272,8 @@
       input.value = "";
       const lower = text.toLowerCase();
 
-      if (activeQuestion && mode === "think") {
+      // Coach Mode: Try -> Hint -> Reveal loop
+      if (activeQuestion && mode === "coach") {
         const { item, attempts } = activeQuestion;
 
         if (isCorrect(text, item.keywords)) {
@@ -248,44 +287,49 @@
 
         if (attempts === 0) {
           activeQuestion.attempts = 1;
-          addMsg(`Good try! Not quite there yet—here's a friendly hint:\n\nHint: ${item.hint}\n\nGive it another go!`, "ai hint");
+          addMsg(`Good try! Not quite there yet—here's a hint:\n\nHint: ${item.hint}\n\nGive it one more shot!`, "ai hint");
           return;
         } else {
-          addMsg(`No worries, nice effort! Here's the answer:\n\n${item.ans}`, "ai reveal");
+          addMsg(`No worries, nice effort! Here's the answer:\n\n${item.ans}`, "ai");
           activeQuestion = null;
           return;
         }
       }
 
+      // Friendly small talk
       if (["hi", "hello", "hey", "hii", "yo"].includes(lower)) {
-        addMsg("Hey! Always nice to talk to you. Want to try one of the 20 questions in the sidebar?");
+        addMsg("Hey there! Good to see you. Pick a mode on the left and try any of the 20 questions!");
         return;
       }
       if (lower.includes("how are you")) {
-        addMsg("Doing awesome, thanks for asking! How's your day going? Ready for a quick brain teaser?");
+        addMsg("Doing great and ready to think with you! Which mode do you want to test first?");
         return;
       }
       if (lower.includes("thank")) {
-        addMsg("You're super welcome! Keep that reasoning streak rolling.");
+        addMsg("You're super welcome! Happy thinking.");
         return;
       }
       if (lower.includes("bye")) {
-        addMsg("Catch you later! Come back anytime you want to test your brain.");
+        addMsg("Catch you later! Come back anytime.");
         return;
       }
 
       const match = findQuestion(text);
       if (match) {
-        if (mode === "std") {
+        if (mode === "direct") {
           addMsg(match.ans, "ai");
-        } else {
+        } else if (mode === "coach") {
           activeQuestion = { item: match, attempts: 0 };
-          addMsg("Ooh, good question! What's your guess before I jump in?", "ai");
+          addMsg("Coach Mode: Before I reveal it, what's your best guess?", "ai");
+        } else if (mode === "explore") {
+          addMsg(renderExplore(match), "ai", true);
+        } else if (mode === "compare") {
+          addMsg(renderCompare(match), "ai", true);
         }
         return;
       }
 
-      addMsg("I love chatting, though my brain is currently loaded with the 20 demo questions in the sidebar. Tap any of them to try ThinkFirst!");
+      addMsg("My offline demo brain is loaded with the 20 questions in the sidebar—click any of them to see all 4 modes in action!");
     }
 
     resetChat();
