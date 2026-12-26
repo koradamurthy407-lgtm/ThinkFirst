@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThinkFirst — Redesigning Human-AI Interaction</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f4f6f8; color: #1f2937; padding: 24px; line-height: 1.5; }
+    header { max-width: 1000px; margin: 0 auto 24px; text-align: center; }
+    header h1 { font-size: 28px; color: #111827; }
+    header p { color: #6b7280; margin-top: 6px; font-size: 15px; }
+
+    .prompt-bar { max-width: 1000px; margin: 0 auto 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .prompt-btn { padding: 10px 16px; border: 1px solid #d1d5db; background: #fff; border-radius: 8px; cursor: pointer; font-size: 14px; transition: 0.2s; }
+    .prompt-btn:hover, .prompt-btn.active { background: #111827; color: #fff; border-color: #111827; }
+
+    .grid { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+
+    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 14px; }
+    .card.bad { border-top: 4px solid #ef4444; }
+    .card.good { border-top: 4px solid #10b981; }
+
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; width: fit-content; }
+    .bad .badge { background: #fee2e2; color: #b91c1c; }
+    .good .badge { background: #d1fae5; color: #047857; }
+
+    .question-box { background: #f9fafb; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 500; border: 1px solid #e5e7eb; }
+    .ai-box { background: #f3f4f6; padding: 14px; border-radius: 8px; font-size: 14px; color: #374151; }
+    .ai-box.locked { filter: blur(4px); user-select: none; }
+
+    textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; resize: vertical; min-height: 70px; font-size: 14px; }
+    .btn { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s; }
+    .btn-primary { background: #10b981; color: #fff; }
+    .btn-primary:hover { background: #059669; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .status { font-size: 13px; color: #6b7280; display: flex; justify-content: space-between; align-items: center; }
+    .streak { background: #ecfdf5; color: #047857; padding: 4px 10px; border-radius: 6px; font-weight: 600; }
+    .hint-box { background: #eff6ff; border-left: 3px solid #3b82f6; padding: 10px 12px; border-radius: 6px; font-size: 13.5px; color: #1e3a8a; display: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ThinkFirst: Redesigning the Human–AI Experience</h1>
+    <p>Comparing instant-answer AI vs. intentional friction that protects critical thinking.</p>
+  </header>
+
+  <div class="prompt-bar">
+    <button class="prompt-btn active" onclick="loadScenario(0, this)">Scenario 1: RC Circuit Time Constant</button>
+    <button class="prompt-btn" onclick="loadScenario(1, this)">Scenario 2: Negative Feedback</button>
+  </div>
+
+  <div class="grid">
+    <!-- Left: Standard AI -->
+    <div class="card bad">
+      <span class="badge">Standard AI (Instant Dump)</span>
+      <div class="question-box" id="q-bad"></div>
+      <div class="ai-box" id="ans-bad"></div>
+      <p style="font-size:13px; color:#b91c1c;">Result: Passive copy-paste. Low memory retention.</p>
+    </div>
+
+    <!-- Right: ThinkFirst AI -->
+    <div class="card good">
+      <div class="status">
+        <span class="badge">ThinkFirst AI (Guided Mode)</span>
+        <span class="streak">Reasoning Streak: <span id="streak">0</span></span>
+      </div>
+      <div class="question-box" id="q-good"></div>
+
+      <div>
+        <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">Step 1: Write your first guess or approach</label>
+        <textarea id="user-thought" placeholder="Even a rough guess counts..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="getHint()">Unlock Guided Hint</button>
+        <button class="btn btn-secondary" id="unlock-btn" onclick="unlockAnswer()" disabled>Reveal Full Answer</button>
+      </div>
+
+      <div class="hint-box" id="hint-box"></div>
+      <div class="ai-box locked" id="ans-good"></div>
+    </div>
+  </div>
+
+  <script>
+    const scenarios = [
+      {
+        q: "In a series RC circuit with R = 10 kΩ and C = 100 µF, how long does it take to charge to ~63%?",
+        hint: "Think about the time constant formula τ = R × C. Just make sure you convert kΩ to Ω and µF to F first.",
+        ans: "Time constant τ = R × C = (10 × 10³ Ω) × (100 × 10⁻⁶ F) = 1 second. At 1τ, a capacitor charges to ~63.2% of the supply voltage."
+      },
+      {
+        q: "Why do we generally prefer negative feedback over positive feedback in amplifier circuits?",
+        hint: "Compare what happens when a signal increases slightly—does it get stabilized or blown up?",
+        ans: "Negative feedback subtracts a portion of the output from the input. It reduces distortion, increases bandwidth, and keeps the amplifier stable—unlike positive feedback, which pushes it toward oscillation."
+      }
+    ];
+
+    let current = 0;
+    let streak = 0;
+
+    function loadScenario(index, btn) {
+      current = index;
+      document.querySelectorAll('.prompt-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      document.getElementById('q-bad').innerText = scenarios[index].q;
+      document.getElementById('ans-bad').innerText = scenarios[index].ans;
+      document.getElementById('q-good').innerText = scenarios[index].q;
+      document.getElementById('ans-good').innerText = scenarios[index].ans;
+      document.getElementById('ans-good').classList.add('locked');
+
+      document.getElementById('user-thought').value = '';
+      document.getElementById('hint-box').style.display = 'none';
+      document.getElementById('unlock-btn').disabled = true;
+    }
+
+    function getHint() {
+      const thought = document.getElementById('user-thought').value.trim();
+      if (thought.length < 3) {
+        alert("Write even a short guess first—ThinkFirst nudges you to think before asking!");
+        return;
+      }
+      const hintBox = document.getElementById('hint-box');
+      hintBox.innerText = "Hint: " + scenarios[current].hint;
+      hintBox.style.display = 'block';
+      document.getElementById('unlock-btn').disabled = false;
+
+      streak++;
+      document.getElementById('streak').innerText = streak;
+    }
+
+    function unlockAnswer() {
+      document.getElementById('ans-good').classList.remove('locked');
+    }
+
+    loadScenario(0);
+  </script>
+</body>
+</html>
